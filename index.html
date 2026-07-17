@@ -53,7 +53,7 @@
         }
 
         .auth-title {
-            font-size: 24px;
+            font-size: 26px;
             font-weight: 700;
             color: var(--primary);
             margin-bottom: 8px;
@@ -78,6 +78,29 @@
             color: var(--primary);
             font-weight: 600;
             cursor: pointer;
+        }
+
+        /* Professional Footer Links on Auth Cards */
+        .auth-footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 12px;
+        }
+
+        .auth-footer-links span {
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.2s;
+            font-weight: 500;
+        }
+
+        .auth-footer-links span:hover {
+            color: var(--primary);
+            text-decoration: underline;
         }
 
         /* Main App Header */
@@ -280,7 +303,7 @@
         .social-tg { background-color: #0088cc; }
         .social-fb { background-color: #1877f2; }
 
-        /* Timer Modal Window Popup */
+        /* General Modal Popup Area (Used for Timer & Pro Pages) */
         .popup-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -301,10 +324,11 @@
             background: white;
             border-radius: 24px;
             padding: 30px;
-            width: 85%;
-            max-width: 400px;
+            width: 90%;
+            max-width: 420px;
             text-align: center;
             box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            position: relative;
         }
 
         .timer-circle {
@@ -312,6 +336,26 @@
             font-weight: 700;
             color: var(--primary);
             margin: 15px 0;
+        }
+
+        /* Legal Dynamic Modals View Styles */
+        .legal-box-content {
+            text-align: left;
+            max-height: 280px;
+            overflow-y: auto;
+            margin: 15px 0;
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+        }
+
+        .legal-box-content h4 {
+            margin-top: 10px;
+            color: var(--primary);
         }
 
         /* Bottom Fixed Navigation Bar */
@@ -352,7 +396,7 @@
 
     <div id="auth-screen" class="auth-container">
         <div id="login-card" class="auth-card">
-            <div class="auth-title">Welcome to Earnifty</div>
+            <div class="auth-title">Earnifty</div>
             <div class="auth-subtitle">Log in to your account to continue earning</div>
             <div class="form-group">
                 <label>Email Address / Username</label>
@@ -364,6 +408,12 @@
             </div>
             <button class="btn" style="width: 100%; padding: 12px; margin-top: 10px;" onclick="handleLoginSubmit()">Sign In</button>
             <div class="auth-switch">Don't have an account? <span onclick="toggleAuthForms(true)">Create One</span></div>
+            
+            <div class="auth-footer-links">
+                <span onclick="openLegalModal('about')">About Us</span>
+                <span onclick="openLegalModal('privacy')">Privacy Policy</span>
+                <span onclick="openLegalModal('terms')">Terms of Service</span>
+            </div>
         </div>
 
         <div id="signup-card" class="auth-card" style="display: none;">
@@ -383,6 +433,12 @@
             </div>
             <button class="btn" style="width: 100%; padding: 12px; margin-top: 10px;" onclick="handleSignupSubmit()">Register</button>
             <div class="auth-switch">Already have an account? <span onclick="toggleAuthForms(false)">Sign In</span></div>
+            
+            <div class="auth-footer-links">
+                <span onclick="openLegalModal('about')">About Us</span>
+                <span onclick="openLegalModal('privacy')">Privacy Policy</span>
+                <span onclick="openLegalModal('terms')">Terms of Service</span>
+            </div>
         </div>
     </div>
 
@@ -416,14 +472,14 @@
                             <h4>Adsterra Global Ad 1</h4>
                             <p>+ Rs. 0.30</p>
                         </div>
-                        <button class="btn" onclick="startAdProcess('https://www.highrevenuegate.com/example-link1', 0.30)">View</button>
+                        <button class="btn" onclick="startAdProcess('https://bigotcomet.com/nuk7k6b4?key=42bbbfce99a0f099d2a4f18d8d48add5', 0.30)">View</button>
                     </div>
                     <div class="ad-card">
                         <div class="ad-info">
                             <h4>High Paying Direct Link 2</h4>
                             <p>+ Rs. 0.30</p>
                         </div>
-                        <button class="btn" onclick="startAdProcess('https://www.highrevenuegate.com/example-link2', 0.30)">View</button>
+                        <button class="btn" onclick="startAdProcess('https://bigotcomet.com/nuk7k6b4?key=42bbbfce99a0f099d2a4f18d8d48add5', 0.30)">View</button>
                     </div>
                 </div>
             </div>
@@ -514,12 +570,19 @@
         </div>
     </div>
 
+    <div class="popup-overlay" id="legal-modal">
+        <div class="popup-box">
+            <h3 id="legal-title">Title</h3>
+            <div class="legal-box-content" id="legal-body">Content goes here...</div>
+            <button class="btn" style="width: 100%;" onclick="closeLegalModal()">Close Window</button>
+        </div>
+    </div>
+
     <script>
         // System Storage Initialization Engine Models
         let currentBalance = parseFloat(localStorage.getItem('earnifty_bal')) || 0.00;
         let sessionUser = JSON.parse(localStorage.getItem('earnifty_session')) || null;
 
-        // Check authentication state layout routing trigger
         window.onload = function() {
             checkUserSessionState();
         }
@@ -529,25 +592,24 @@
                 document.getElementById('auth-screen').style.display = 'none';
                 document.getElementById('main-app-screen').style.display = 'block';
                 
-                // Mount internal dataset profiles structure hooks
                 document.getElementById('user-balance').innerText = currentBalance.toFixed(2);
                 document.getElementById('home-user-display').innerText = sessionUser.name;
                 document.getElementById('prof-name-display').innerText = sessionUser.name;
                 document.getElementById('prof-email-display').innerText = sessionUser.email;
-                document.getElementById('ref-box-display').innerText = sessionUser.referCode;
+                
+                const refCode = sessionUser.referCode ? sessionUser.referCode : "ERN" + Math.floor(100000 + Math.random() * 900000);
+                document.getElementById('ref-box-display').innerText = refCode;
             } else {
                 document.getElementById('auth-screen').style.display = 'flex';
                 document.getElementById('main-app-screen').style.display = 'none';
             }
         }
 
-        // Authentication Form Toggle Utility
         function toggleAuthForms(showSignup) {
             document.getElementById('login-card').style.display = showSignup ? 'none' : 'block';
             document.getElementById('signup-card').style.display = showSignup ? 'block' : 'none';
         }
 
-        // Actions Pipeline Logic Controller Mock Sign In Hook
         function handleLoginSubmit() {
             const userVal = document.getElementById('login-user').value.trim();
             const passVal = document.getElementById('login-pass').value.trim();
@@ -557,7 +619,6 @@
                 return;
             }
 
-            // Generate clean mock session dynamic setup model array
             sessionUser = {
                 name: userVal.split('@')[0],
                 email: userVal.includes('@') ? userVal : `${userVal}@earnifty.com`,
@@ -568,7 +629,6 @@
             checkUserSessionState();
         }
 
-        // Action Pipeline Register Hook
         function handleSignupSubmit() {
             const nameVal = document.getElementById('sign-name').value.trim();
             const emailVal = document.getElementById('sign-email').value.trim();
@@ -589,15 +649,13 @@
             checkUserSessionState();
         }
 
-        // Action Pipeline Logout Handle Trigger
         function handleUserLogout() {
             localStorage.removeItem('earnifty_session');
             sessionUser = null;
-            switchTab('home', document.querySelector('.nav-bar .nav-item')); // reset tabs to index
+            switchTab('home', document.querySelector('.nav-bar .nav-item')); 
             checkUserSessionState();
         }
 
-        // Smooth View Layout Tab Switching Controller Engine
         function switchTab(tabId, element) {
             document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
@@ -606,15 +664,21 @@
             if(element) element.classList.add('active');
         }
 
-        // Ad Script Engine View Framework 
+        // PERFECTLY FIXED AD PROCESS ENGINE (No background redirect allowed)
         function startAdProcess(adUrl, rewardAmount) {
             const popup = document.getElementById('timer-popup');
             const counterText = document.getElementById('countdown-number');
+            const statusTitle = document.getElementById('popup-status-title');
             let timeLeft = 10;
 
-            let adWindow = window.open(adUrl, '_blank');
+            let adWindow = window.open(adUrl, '_blank', 'noopener,noreferrer');
+            
             popup.classList.add('show');
+            statusTitle.innerText = "Watching Ad...";
             counterText.innerText = timeLeft + "s";
+
+            const existingBtn = popup.querySelector('.popup-box button');
+            if (existingBtn) existingBtn.remove();
 
             let countdown = setInterval(() => {
                 timeLeft--;
@@ -622,27 +686,67 @@
 
                 if (timeLeft <= 0) {
                     clearInterval(countdown);
-                    popup.classList.remove('show');
                     
-                    currentBalance += rewardAmount;
-                    localStorage.setItem('earnifty_bal', currentBalance);
-                    document.getElementById('user-balance').innerText = currentBalance.toFixed(2);
+                    statusTitle.innerText = "Ad Completed!";
+                    counterText.innerText = "🎁";
                     
-                    alert(`🎉 Success! Rs. ${rewardAmount.toFixed(2)} credited to your balance.`);
+                    const claimBtn = document.createElement('button');
+                    claimBtn.className = "btn";
+                    claimBtn.style.width = "100%";
+                    claimBtn.style.marginTop = "15px";
+                    claimBtn.innerText = `Claim Rs. ${rewardAmount.toFixed(2)}`;
+                    
+                    claimBtn.onclick = function() {
+                        currentBalance += rewardAmount;
+                        localStorage.setItem('earnifty_bal', currentBalance);
+                        document.getElementById('user-balance').innerText = currentBalance.toFixed(2);
+                        
+                        popup.classList.remove('show');
+                        claimBtn.remove();
+                        alert(`🎉 Success! Rs. ${rewardAmount.toFixed(2)} credited to your balance.`);
+                    };
+                    
+                    popup.querySelector('.popup-box').appendChild(claimBtn);
                 }
             }, 1000);
         }
 
-        // Referral Clipboard Link Handling Logic Controller Engine
+        // Professional Pages Data and Injector Logic
+        const legalData = {
+            about: {
+                title: "About Earnifty",
+                body: "<h4>Welcome to Earnifty</h4><p>Earnifty is a premium micro-task and Paid-To-Click (PTC) networking platform founded in 2026. Our core objective is to deliver simplified earning methods for students, freelancers, and global internet users by bridging interactions with verified advertising networks.</p><h4>How it Works</h4><p>Users earn premium rewards and digital revenue splits by securely interacting with global advertisements. Advertisers pay us to display their high-value dynamic content, and we pass those financial cuts right to our community ecosystem fairly.</p>"
+            },
+            privacy: {
+                title: "Privacy Policy",
+                body: "<h4>Data Safety Measures</h4><p>Your privacy is our utmost priority. Earnifty protects basic browser metadata and secure session credentials inside local device instances (LocalStorage) safely.</p><h4>Cookies & Ads Networks</h4><p>We work alongside external high-earning monetization layers like Adsterra. These third-party programmatic networks may process target data points such as IP locations and cookie identifiers to supply suitable direct ads matching user relevance demographics.</p>"
+            },
+            terms: {
+                title: "Terms of Service",
+                body: "<h4>Platform Rules</h4><p>By registering an active digital account with Earnifty, you agree to comply with our global terms of use model infrastructure.</p><h4>Strict Restrictions</h4><p>Exploiting validation flaws, using automated proxy bypass scripts, emulators, or multiple duplicate registration structures to trigger fake ad actions will cause instant balance forfeiture and complete platform bans without review or notice.</p>"
+            }
+        };
+
+        function openLegalModal(pageKey) {
+            const modal = document.getElementById('legal-modal');
+            document.getElementById('legal-title').innerText = legalData[pageKey].title;
+            document.getElementById('legal-body').innerHTML = legalData[pageKey].body;
+            modal.classList.add('show');
+        }
+
+        function closeLegalModal() {
+            document.getElementById('legal-modal').classList.remove('show');
+        }
+
         function copyReferralLink() {
             if(!sessionUser) return;
-            const linkText = `https://earnifty.com/signup?ref=${sessionUser.referCode}`;
+            const refCode = sessionUser.referCode ? sessionUser.referCode : "ERN123456";
+            const linkText = `https://earnifty.com/signup?ref=${refCode}`;
             navigator.clipboard.writeText(linkText).then(() => {
                 alert("📋 Referral link copied successfully to your clipboard!");
             });
         }
 
-        // Integrated Webhook Live Support Messaging System
         function sendTelegramSupportMessage() {
             const name = document.getElementById('sup-name').value.trim();
             const user = document.getElementById('sup-user').value.trim();
@@ -670,7 +774,7 @@
             })
             .then(response => {
                 if(response.ok) {
-                    alert("🚀 Support ticket submitted successfully! Check your telegram app shortly for response.");
+                    alert("🚀 Support ticket submitted successfully!");
                     document.getElementById('sup-name').value = "";
                     document.getElementById('sup-user').value = "";
                     document.getElementById('sup-msg').value = "";
